@@ -1,7 +1,12 @@
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
 from langchain_openrouter import ChatOpenRouter
+from typing import cast
+from pydantic import SecretStr
+# from langchain_ollama import ChatOllama
+
 import os
+
 
 load_dotenv()
 
@@ -25,10 +30,11 @@ def main():
     )
 
     llm = ChatOpenRouter(
-        model="nvidia/nemotron-3-ultra-550b-a55b:free",
+        model="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
         temperature=0,
-        api_key=os.environ.get("OPENROUTER_API_KEY")
+        api_key=cast(SecretStr, os.environ.get("OPENROUTER_API_KEY"))
     )
+    # llm = ChatOllama(temperature=0, model="gemma3:270m")
     chain = summary_prompt_template | llm
     response = chain.invoke(input={"information": information})
     
